@@ -1,0 +1,1573 @@
+{
+  "info": {
+    "_postman_id": "63c444b0-f166-5341-b065-47143eb53e2c",
+    "name": "Login Feature v1.0 - API tests",
+    "description": "Postman tests for the login API: POST /api/login, POST /api/logout, GET /api/me.\nRun the folders in order (the session cookie carries over between requests).\nUses the synthetic test users from server/db/seed.ts. Set baseUrl to your staging URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health check",
+      "item": [
+        {
+          "name": "API is up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Not logged in",
+      "item": [
+        {
+          "name": "Start clean (logout)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Me without logging in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Code not_logged_in', () => pm.expect(pm.response.json().code).to.eql('not_logged_in'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Validation errors (422)",
+      "item": [
+        {
+          "name": "Empty body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Enter your username.', () => pm.expect(pm.response.json().errors.username).to.eql(\"Enter your username.\"));",
+                  "pm.test('password error: Enter your password.', () => pm.expect(pm.response.json().errors.password).to.eql(\"Enter your password.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Empty username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Enter your username.', () => pm.expect(pm.response.json().errors.username).to.eql(\"Enter your username.\"));",
+                  "pm.test('No password error', () => pm.expect(pm.response.json().errors).to.not.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Username only spaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Enter your username.', () => pm.expect(pm.response.json().errors.username).to.eql(\"Enter your username.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"   \", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Empty password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('password error: Enter your password.', () => pm.expect(pm.response.json().errors.password).to.eql(\"Enter your password.\"));",
+                  "pm.test('No username error', () => pm.expect(pm.response.json().errors).to.not.have.property('username'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Username too short (2 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Username must be 3–30 characters and use', () => pm.expect(pm.response.json().errors.username).to.eql(\"Username must be 3–30 characters and use only letters, numbers, dots or underscores.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"ab\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Username too long (31 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Username must be 3–30 characters and use', () => pm.expect(pm.response.json().errors.username).to.eql(\"Username must be 3–30 characters and use only letters, numbers, dots or underscores.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Username with a hyphen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Username must be 3–30 characters and use', () => pm.expect(pm.response.json().errors.username).to.eql(\"Username must be 3–30 characters and use only letters, numbers, dots or underscores.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"alice-test\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Username with a space inside",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Username must be 3–30 characters and use', () => pm.expect(pm.response.json().errors.username).to.eql(\"Username must be 3–30 characters and use only letters, numbers, dots or underscores.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"alice test\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Username is an email address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('username error: Username must be 3–30 characters and use', () => pm.expect(pm.response.json().errors.username).to.eql(\"Username must be 3–30 characters and use only letters, numbers, dots or underscores.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"alice@example.com\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Password too long (129 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('password error: Password can be at most 128 characters.', () => pm.expect(pm.response.json().errors.password).to.eql(\"Password can be at most 128 characters.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Invalid JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Code bad_request', () => pm.expect(pm.response.json().code).to.eql('bad_request'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"alice_test\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Wrong username or password (401)",
+      "item": [
+        {
+          "name": "Wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Wrong-credentials message', () => pm.expect(pm.response.json().message).to.eql(\"Incorrect username or password. Please try again.\"));",
+                  "pm.collectionVariables.set('wrongPasswordMessage', pm.response.json().message);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"{{wrongPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Same message as wrong password', () => pm.expect(pm.response.json().message).to.eql(pm.collectionVariables.get('wrongPasswordMessage')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"nobody_here\", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Password in wrong case",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Passwords are case-sensitive.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"sunny-day-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Correct password with extra space",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "The password is used exactly as typed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"{{validPassword}} \"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Me is still not logged in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Login, me, logout",
+      "item": [
+        {
+          "name": "Login (Remember me off)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('alice_test'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));",
+                  "pm.test('Remember me is off', () => pm.expect(pm.response.json().rememberMe).to.eql(false));",
+                  "pm.test('Cookie ends when the browser closes (no Expires)', () => pm.expect(pm.response.headers.get('Set-Cookie')).to.not.match(/Expires=/i));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"{{validPassword}}\", \"remember_me\": false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Me after login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged in as alice_test', () => pm.expect(pm.response.json().user.username).to.eql('alice_test'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Me after logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Logout again (already logged out)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Remember me",
+      "item": [
+        {
+          "name": "Login (Remember me on)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('alice_test'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));",
+                  "pm.test('Remember me is on', () => pm.expect(pm.response.json().rememberMe).to.eql(true));",
+                  "pm.test('Cookie lasts about 30 days', () => { const h = pm.response.headers.get('Set-Cookie'); const exp = new Date(/Expires=([^;]+)/.exec(h)[1]).getTime(); const days = (exp - Date.now()) / 86400000; pm.expect(days).to.be.within(29.9, 30.1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"{{validPassword}}\", \"remember_me\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Me shows Remember me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('rememberMe true', () => pm.expect(pm.response.json().rememberMe).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Boundary and special cases",
+      "item": [
+        {
+          "name": "Username in mixed case with spaces around",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('alice_test'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Usernames are not case-sensitive; spaces around them are ignored.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"  Alice_TEST  \", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "3-character username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('eve'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"eve\", \"password\": \"Short-Name-01\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "30-character username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('max_length_username_abcdefghij'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"max_length_username_abcdefghij\", \"password\": \"Long-Name-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Password with special characters and spaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('special.pass_user'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"special.pass_user\", \"password\": \"P@ss w0rd!#$%^&*()_+ é\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Username with dot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('bob.tester'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"bob.tester\", \"password\": \"Green.Apple.77\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "validUsername",
+      "value": "alice_test"
+    },
+    {
+      "key": "validPassword",
+      "value": "Sunny-Day-2026"
+    },
+    {
+      "key": "wrongPassword",
+      "value": "Wrong-Password-1"
+    }
+  ]
+}
