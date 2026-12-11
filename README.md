@@ -95,6 +95,11 @@ To change the tests, edit `postman/build_collection.py` and run `python3 postman
 (`IDLE_TIMEOUT_MINUTES=0.05 npm start`, about 3 seconds), log in without Remember me, wait 5 seconds,
 then call `GET /api/me`. You should get **401** with `"code": "session_expired"`.
 
+## Manual tests
+
+Browser checks that Postman can't do (show/hide, keyboard, screen reader, Remember me, timeout, browsers):
+see [docs/manual-test-cases.md](docs/manual-test-cases.md).
+
 ## Out of scope (see the test plan)
 
 Sign-up, the password-reset flow, features after login, security and penetration testing,
