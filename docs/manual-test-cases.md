@@ -1,7 +1,7 @@
 # Manual Test Cases: Login Feature v1.0 (Web)
 
 Browser checks that Postman cannot do. Written by Elena (QA, Xemxao Engineer HQ) and adjusted by Claude to match the built app:
-real test users, exact messages, and testing tips. TC-MAN-13 to TC-MAN-18 were added to cover the rest of the test plan.
+real test users, exact messages, and testing tips. TC-MAN-13 to TC-MAN-23 were added by Claude to cover the rest of the test plan.
 
 **Browsers:** latest 2 versions of Chrome, Edge, Firefox and Safari on desktop.
 **Test users:** see the README (main user: `alice_test` / `Sunny-Day-2026`).
@@ -20,13 +20,18 @@ real test users, exact messages, and testing tips. TC-MAN-13 to TC-MAN-18 were a
 | TC-MAN-09 | Session timeout message after 30 idle minutes | 1. Log in without Remember me. 2. Leave the app untouched for 30 minutes. 3. Reload or switch back to the tab. | `alice_test` / `Sunny-Day-2026` | You are sent to the login page with "Your session has expired. Please log in again." | High |
 | TC-MAN-10 | Activity resets the idle timer | 1. Log in without Remember me. 2. After 20 minutes, reload the Home feed. 3. Wait another 20 minutes and reload again. | `alice_test` / `Sunny-Day-2026` | You stay logged in both times: you were never idle for 30 minutes in a row. | Medium |
 | TC-MAN-11 | Forgot password link | 1. On the login page, click **Forgot password?** (or Tab to it and press Enter). 2. Reload the page. | – | The "Forgot password" placeholder page opens at `/forgot-password`, also after reload, with no errors. **Back to log in** returns to the login page. | Medium |
-| TC-MAN-12 | All 4 browsers | Repeat TC-MAN-01, 03, 07, 09, 11, 13 and 14 in Chrome, Edge, Firefox and Safari. | As above | Same layout and behaviour in every browser; nothing overlaps or is cut off. | High |
+| TC-MAN-12 | All 4 browsers | Repeat TC-MAN-01, 03, 07, 09, 11, 13, 14 and 18 in Chrome, Edge, Firefox and Safari. | As above | Same layout and behaviour in every browser; nothing overlaps or is cut off. | High |
 | TC-MAN-13 | Wrong username or password | 1. Log in with a wrong password. 2. Log in with an unknown username. | `alice_test` / `Wrong-Password-1`; `nobody_here` / `Sunny-Day-2026` | Both show the same message: "Incorrect username or password. Please try again." The password field is cleared; the username stays. | High |
 | TC-MAN-14 | Username format message | Enter each username with any password and press **Log in**. | `ab`; `alice-test`; `alice@example.com`; 31 characters | Each shows "Username must be 3–30 characters and use only letters, numbers, dots or underscores." | High |
 | TC-MAN-15 | Username is not case-sensitive | Log in with mixed case and spaces around the username. | `  Alice_TEST  ` / `Sunny-Day-2026` | Login works; Home feed shows @alice_test. | Medium |
 | TC-MAN-16 | Logout | 1. Log in. 2. Click **Log out**. 3. Press the browser Back button. | `alice_test` / `Sunny-Day-2026` | Login page shows "You have been logged out." Going Back does not show the Home feed; you stay on (or return to) the login page. | High |
 | TC-MAN-17 | Pages need the right login state | 1. While logged out, open `/home`. 2. While logged in, open `/login`. | – | 1. You are sent to the login page. 2. You are sent to the Home feed. | Medium |
-| TC-MAN-18 | Small and large windows | View the login page at about 400 px wide and at full screen. | – | Everything fits and is readable; no sideways scrolling; buttons are easy to click. | Medium |
+| TC-MAN-18 | Small and large windows | View the login page at about 400 px wide and at full screen. | – | Full screen: blue brand panel on the left, form on the right. Narrow: the panel is hidden and a small logo shows above the form. Everything fits; no sideways scrolling; buttons are easy to click. | Medium |
+| TC-MAN-19 | Failed logout | 1. Log in. 2. In DevTools → Network, set **Offline**. 3. Click **Log out**. 4. Set back to **No throttling** and click **Log out** again. | `alice_test` / `Sunny-Day-2026` | 3. You stay on the Home feed with “Can’t reach the server. Check your connection and try again.” 4. You go to the login page with “You have been logged out.” | Medium |
+| TC-MAN-20 | Login while offline | 1. Open the login page. 2. Set DevTools → Network to **Offline**. 3. Log in. | `alice_test` / `Sunny-Day-2026` | “Can’t reach the server. Check your connection and try again.” appears; nothing breaks; logging in works once back online. | Medium |
+| TC-MAN-21 | Log in button while waiting | 1. Set DevTools → Network to **Slow 3G**. 2. Log in and quickly click **Log in** several more times. | `alice_test` / `Sunny-Day-2026` | The button shows a spinner and “Logging in…” and can’t be clicked again; only one login request is sent (check the Network tab); you land on the Home feed once. | Low |
+| TC-MAN-22 | Browser password manager | 1. Log in and let the browser save the password. 2. Log out. 3. Open the login page again. | `alice_test` / `Sunny-Day-2026` | The browser offers to save the password, then fills both fields on the next visit; logging in with the filled values works. | Low |
+| TC-MAN-23 | Switching users | 1. Log in as `alice_test`. 2. Log out. 3. Log in as `bob.tester`. | `alice_test` / `Sunny-Day-2026`; `bob.tester` / `Green.Apple.77` | The Home feed and top bar show @bob.tester, never Alice’s details. | Medium |
 
 ## Tip: test the timeout without waiting 30 minutes
 

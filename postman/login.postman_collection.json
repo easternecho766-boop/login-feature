@@ -813,6 +813,142 @@
           }
         },
         {
+          "name": "Password of only spaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Spaces count as a password, so this is a wrong password, not an empty field.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"   \"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unknown username with spaces around it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"  nobody_here  \", \"password\": \"{{validPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Failed login sets no session cookie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('No sid cookie', () => pm.expect(pm.response.headers.get('Set-Cookie') || '').to.not.include('sid='));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"{{wrongPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Me is still not logged in",
           "event": [
             {
@@ -1092,6 +1228,172 @@
                   "pm.test('Returns JSON', () => pm.response.to.be.json);",
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('rememberMe true', () => pm.expect(pm.response.json().rememberMe).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged-out message', () => pm.expect(pm.response.json().message).to.eql('You have been logged out.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "6b. Remember me only accepts true",
+      "item": [
+        {
+          "name": "remember_me sent as the text \"true\"",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('alice_test'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));",
+                  "pm.test('Treated as Remember me off', () => pm.expect(pm.response.json().rememberMe).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{validUsername}}\", \"password\": \"{{validPassword}}\", \"remember_me\": \"true\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Log in as another user without logging out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns the user', () => pm.expect(pm.response.json().user.username).to.eql('bob.tester'));",
+                  "pm.test('Sets an HttpOnly session cookie', () => { const h = pm.response.headers.get('Set-Cookie') || ''; pm.expect(h).to.include('sid='); pm.expect(h).to.include('HttpOnly'); });",
+                  "pm.test('Does not return the password', () => pm.expect(pm.response.text()).to.not.include('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"bob.tester\", \"password\": \"Green.Apple.77\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Me now shows the second user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Session switched to bob.tester', () => pm.expect(pm.response.json().user.username).to.eql('bob.tester'));"
                 ]
               }
             }
@@ -1544,6 +1846,38 @@
               "path": [
                 "api",
                 "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Unknown API address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responds in under 3 seconds', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "pm.test('Returns JSON', () => pm.response.to.be.json);",
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Code not_found', () => pm.expect(pm.response.json().code).to.eql('not_found'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "does-not-exist"
               ]
             },
             "description": ""

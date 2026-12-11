@@ -117,6 +117,12 @@ folders = [
             tests=[status(401)], description="Passwords are case-sensitive."),
         req("Correct password with extra space", "POST", "/api/login", body={"username": V["u"], "password": V["p"] + " "},
             tests=[status(401)], description="The password is used exactly as typed."),
+        req("Password of only spaces", "POST", "/api/login", body={"username": V["u"], "password": "   "},
+            tests=[status(401)], description="Spaces count as a password, so this is a wrong password, not an empty field."),
+        req("Unknown username with spaces around it", "POST", "/api/login", body={"username": "  nobody_here  ", "password": V["p"]},
+            tests=[status(401)]),
+        req("Failed login sets no session cookie", "POST", "/api/login", body={"username": V["u"], "password": "{{wrongPassword}}"},
+            tests=[status(401), "pm.test('No sid cookie', () => pm.expect(pm.response.headers.get('Set-Cookie') || '').to.not.include('sid='));"]),
         req("Me is still not logged in", "GET", "/api/me", tests=[status(401)]),
     ]),
     ("5. Login, me, logout", [
@@ -146,6 +152,16 @@ folders = [
             "pm.test('rememberMe true', () => pm.expect(pm.response.json().rememberMe).to.eql(true));"]),
         logout_item(),
     ]),
+    ("6b. Remember me only accepts true", [
+        req("remember_me sent as the text \"true\"", "POST", "/api/login",
+            body={"username": V["u"], "password": V["p"], "remember_me": "true"}, tests=login_ok("alice_test") + [
+                "pm.test('Treated as Remember me off', () => pm.expect(pm.response.json().rememberMe).to.eql(false));"]),
+        req("Log in as another user without logging out", "POST", "/api/login",
+            body={"username": "bob.tester", "password": "Green.Apple.77"}, tests=login_ok("bob.tester")),
+        req("Me now shows the second user", "GET", "/api/me", tests=[status(200),
+            "pm.test('Session switched to bob.tester', () => pm.expect(pm.response.json().user.username).to.eql('bob.tester'));"]),
+        logout_item(),
+    ]),
     ("7. Boundary and special cases", [
         req("Username in mixed case with spaces around", "POST", "/api/login",
             body={"username": "  Alice_TEST  ", "password": V["p"]}, tests=login_ok("alice_test"),
@@ -164,6 +180,8 @@ folders = [
         req("Username with dot", "POST", "/api/login", body={"username": "bob.tester", "password": "Green.Apple.77"},
             tests=login_ok("bob.tester")),
         logout_item(),
+        req("Unknown API address", "GET", "/api/does-not-exist", tests=[status(404),
+            "pm.test('Code not_found', () => pm.expect(pm.response.json().code).to.eql('not_found'));"]),
     ]),
 ]
 

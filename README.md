@@ -7,7 +7,7 @@ The login feature for our social media web app, built to match **Login_Test_Plan
 - Show/hide password, **Remember me** (30 days), logout, **session timeout** (30 minutes idle)
 - "Forgot password?" link opens a placeholder page (the reset flow is a separate feature)
 - Keyboard and screen-reader friendly (WCAG 2.1 AA)
-- Tested with **Postman** (37 requests, 165 checks) and manual testing
+- Tested with **Postman** (45 requests, 200 checks), **unit tests** (`npm test` in `server/`) and manual testing (23 cases)
 
 | Part | Tech | Folder |
 |---|---|---|
@@ -94,6 +94,10 @@ To change the tests, edit `postman/build_collection.py` and run `python3 postman
 **Session timeout test:** waiting 30 minutes is slow, so start the server with a short timeout
 (`IDLE_TIMEOUT_MINUTES=0.05 npm start`, about 3 seconds), log in without Remember me, wait 5 seconds,
 then call `GET /api/me`. You should get **401** with `"code": "session_expired"`.
+
+## Unit tests
+
+The login validation rules have unit tests: `cd server && npm test` (7 tests, no database needed).
 
 ## Manual tests
 
