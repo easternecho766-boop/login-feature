@@ -115,3 +115,13 @@ a:hover { color: var(--primary-hover); }
 /* Clear focus outline for keyboard users */
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .form-error:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Demo build only */
+.demo-bar {
+  background: #1c1f2a;
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 10px 16px;
+  text-align: center;
+}
+.demo-bar code { background: rgba(255, 255, 255, 0.15); padding: 1px 6px; border-radius: 4px; }
