@@ -119,6 +119,8 @@ export default function LoginPage() {
               required
               autoCapitalize="none"
               spellCheck={false}
+              // Longer than the 30-character rule on purpose: extra characters get a clear
+              // format message instead of being cut off silently, and spaces around are allowed.
               maxLength={60}
               aria-invalid={fieldErrors.username ? true : undefined}
               aria-describedby={fieldErrors.username ? 'username-error' : undefined}

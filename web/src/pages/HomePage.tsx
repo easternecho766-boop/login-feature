@@ -7,6 +7,7 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   const checkSession = useCallback(() => {
     api
@@ -28,10 +29,17 @@ export default function HomePage() {
 
   async function handleLogout() {
     setLoggingOut(true);
+    setLogoutError('');
     try {
       await api.logout();
-    } finally {
       navigate('/login', { replace: true, state: { notice: 'You have been logged out.' } });
+    } catch (err) {
+      // Stay on the page: the session may still be active, so don't say "logged out".
+      const apiErr = err as ApiError;
+      setLogoutError(
+        apiErr.status === 0 ? apiErr.message : 'Couldn’t log you out. Please try again.',
+      );
+      setLoggingOut(false);
     }
   }
 
@@ -51,6 +59,11 @@ export default function HomePage() {
           You are logged in as <strong>{user.displayName}</strong> (@{user.username}).
         </p>
         <p className="muted">This is a placeholder page. The real feed is not part of the login feature.</p>
+        {logoutError && (
+          <div className="form-error" role="alert">
+            {logoutError}
+          </div>
+        )}
         <button type="button" className="primary" onClick={handleLogout} disabled={loggingOut}>
           {loggingOut ? 'Logging out…' : 'Log out'}
         </button>
