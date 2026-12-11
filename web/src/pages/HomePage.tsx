@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type ApiError, type User } from '../api';
+import { Logo } from '../components/AuthLayout';
 
 // Placeholder home feed. The real feed is out of scope for the login feature.
 export default function HomePage() {
@@ -51,23 +52,44 @@ export default function HomePage() {
     );
   }
 
+  const initials = user.displayName
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <main className="page">
-      <div className="card">
-        <h1>Home feed</h1>
-        <p>
-          You are logged in as <strong>{user.displayName}</strong> (@{user.username}).
-        </p>
-        <p className="muted">This is a placeholder page. The real feed is not part of the login feature.</p>
+    <div className="app">
+      <header className="topbar">
+        <div className="topbar-brand">
+          <Logo />
+          <span className="brand-name">Social</span>
+        </div>
+        <div className="topbar-user">
+          <span className="avatar small" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="topbar-name">@{user.username}</span>
+          <button type="button" className="secondary" onClick={handleLogout} disabled={loggingOut}>
+            {loggingOut ? 'Logging out…' : 'Log out'}
+          </button>
+        </div>
+      </header>
+      <main className="feed">
         {logoutError && (
           <div className="form-error" role="alert">
             {logoutError}
           </div>
         )}
-        <button type="button" className="primary" onClick={handleLogout} disabled={loggingOut}>
-          {loggingOut ? 'Logging out…' : 'Log out'}
-        </button>
-      </div>
-    </main>
+        <div className="card">
+          <h1>Home feed</h1>
+          <p>
+            You are logged in as <strong>{user.displayName}</strong> (@{user.username}).
+          </p>
+          <p className="muted">This is a placeholder page. The real feed is not part of the login feature.</p>
+        </div>
+      </main>
+    </div>
   );
 }

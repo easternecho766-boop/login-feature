@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api, type ApiError } from '../api';
 import { validateLogin, type LoginErrors } from '../validation';
+import AuthLayout from '../components/AuthLayout';
 
 type LocationState = { notice?: string } | null;
 
@@ -88,10 +89,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="page">
-      <div className="card">
-        <h1>Log in</h1>
-        <p className="subtitle">Welcome back! Log in with your username and password.</p>
+    <AuthLayout>
+        <h1>Welcome back</h1>
+        <p className="subtitle">Log in with your username and password.</p>
 
         {notice && !formError && (
           <div className="notice" role="status">
@@ -134,7 +134,7 @@ export default function LoginPage() {
 
           <div className="field">
             <label htmlFor="password">Password</label>
-            <div className="password-row">
+            <div className="input-wrap">
               <input
                 id="password"
                 name="password"
@@ -174,10 +174,10 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="primary" disabled={submitting} aria-disabled={submitting}>
+            {submitting && <span className="spinner" aria-hidden="true" />}
             {submitting ? 'Logging in…' : 'Log in'}
           </button>
         </form>
-      </div>
-    </main>
+    </AuthLayout>
   );
 }
